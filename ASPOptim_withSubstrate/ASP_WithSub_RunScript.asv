@@ -1,0 +1,38 @@
+%% Substrate Test Run and Check
+clear all; close all; clc;
+
+% Load Structure File
+eps_back = 1;
+
+load("..\OutputData\Germanium Structure\Ge100NPStructure3.mat");
+
+N = numParts;
+
+%% Substrate properties:
+comp.solveDDAwithSub = true;
+comp.eps = 1.4496^2; % Fused Silica
+comp.ComputationalMethod = 'GreenFunction_CylindricalCoord';  %also could be 'Interpolation' or 'GreenFunction_CartesianCoord'
+comp.IntegralMethod = 'trapz'; %Method for calculating integrals in reflected Green's function. 
+                                     %could be 'trapz', 'quad2d'
+
+%% Monitor size and location
+x = linspace(-0.5e-6,0.5e-6,102);
+y = linspace(-0.5e-6,0.5e-6,108);
+z = -200e-9;
+
+thetaIncidentRange = linspace(-45,45,11).*pi./180 + pi;
+
+
+%%
+
+
+centers = [newVars(1:N)' newVars((N + 1):(2*N))' newVars((2*N + 1):(3*N))'];
+diameters = num2cell(particleDia.*ones(1,N));
+eps_particles = [];
+
+
+%% Compute E-Fields
+[Eall,Eall_curl,EincAtParticles,ZMatrix,DRMatrix,Gdp,Gdp_curl,alphas,z_curl] = AJ_EFieldAtDiffAngle(thetaIncidentRange,materials,diameters,Einc,...
+                                             eps_particles,eps_back,x,y,z,centers,comp,PolarizabilityType,textOutput,varsToBeOptimized);
+
+
